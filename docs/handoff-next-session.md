@@ -1,5 +1,43 @@
 # Athena handoff
 
+## 10 September infrastructure validation — latest
+
+Docker Desktop now starts successfully. Disposable PostgreSQL validation exposed
+and fixed a migration blocker: 20260908_24 referenced policy_evaluations(tenant_id,
+id) without composite uniqueness. The previously unapplied migration now creates
+that constraint before the foreign key, and the model declares the same key.
+A regression test checks uniqueness for every tenant-scoped model foreign key;
+it failed on the review-policy reference before the fix. No existing application
+database was migrated. A later revision alone could not repair a clean installation
+because upgrade stopped inside revision 24.
+
+The first PostgreSQL person-link run also exposed SQLAlchemy interpreting :true
+inside a JSON literal as a bind parameter. The test now uses jsonb_build_object;
+all eight person-link tests reach PostgreSQL and pass their exact rejection,
+visibility, uniqueness and locking assertions.
+
+Observed on PostgreSQL 16 with Python 3.13.14 in an isolated Compose project:
+
+- Clean Alembic upgrade through 20260909_25 passed; alembic check found no drift.
+- Backfill test: 1 passed; tenant constraints: 7 passed; remaining suite: 382 passed
+  with no skips (390 total). Two dependency deprecation warnings remain.
+- OPA 1.4.2 Rego tests: 11/11 passed; deployed agent-action checks: 3/3 passed.
+- Deterministic security gate: 4 fixtures and 3 controls passed. Reports are in
+  artifacts/security-gate; policy digest starts 098c8d90e54f.
+- Repository Ruff and git diff --check passed. Frontend was unchanged; its most
+  recent validation remains 15 tests and a passing production build.
+
+The disposable runner uses the existing compose.test.yaml dependency installation,
+not the production image's hashed lockfile. Production image/supply-chain and
+deployment gates remain separate. Validation containers were stopped afterward;
+the disposable PostgreSQL volume was retained.
+
+Next: signed-in browser acceptance (browser discovery returned no connections),
+worker supervision/recovery drills, and deployment-specific alert delivery and
+operational evidence. Cross-source approval and executor guards remain intact.
+See governance/readiness.json for production blockers. These latest fixes and
+notes are uncommitted. The previous validation changes were pushed as 132a01b.
+
 ## 10 September validation follow-up
 
 Continued the existing uncommitted person-link PostgreSQL acceptance tests and

@@ -7,6 +7,26 @@ from athena.tenant_transition import (
     BootstrapTenantApproval,
     build_tenant_transition_plan,
 )
+from sqlalchemy import UniqueConstraint
+
+
+def test_tenant_foreign_keys_reference_unique_parent_columns() -> None:
+    for table in Base.metadata.tables.values():
+        for foreign_key in table.foreign_key_constraints:
+            if "tenant_id" not in foreign_key.column_keys:
+                continue
+            parent = foreign_key.referred_table
+            referenced = tuple(element.column.name for element in foreign_key.elements)
+            unique_keys = [tuple(column.name for column in parent.primary_key.columns)]
+            unique_keys.extend(
+                tuple(column.name for column in constraint.columns)
+                for constraint in parent.constraints
+                if isinstance(constraint, UniqueConstraint)
+            )
+            assert referenced in unique_keys, (
+                f"{table.name}.{foreign_key.name} references non-unique "
+                f"{parent.name}{referenced}"
+            )
 
 
 def test_additive_tenant_schema_covers_every_scoped_table() -> None:

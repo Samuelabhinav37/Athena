@@ -619,6 +619,7 @@ class PolicyEvaluation(TenantScopedMixin, Base):
     __tablename__ = "policy_evaluations"
 
     __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_policy_evaluations_tenant_id"),
         Index(
             "ix_policy_evaluations_tenant_entitlement_evaluated",
             "tenant_id",

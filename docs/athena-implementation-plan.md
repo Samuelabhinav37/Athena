@@ -2,6 +2,27 @@
 
 Prepared 8 September 2026. Status: implementation started; P00–P03 locally validated, browser and infrastructure verification remain open. Basis: the current working tree, [security/product assessment](athena-security-product-research.md), [competitor mechanisms](athena-competitor-mechanisms-2026-09-08.md), and the canonical [readiness manifest](../governance/readiness.json).
 
+## Fifteenth slice: real PostgreSQL and policy validation — 10 September
+
+Started Docker and exercised the migration chain against a new disposable
+PostgreSQL 16 database. Revision 20260908_24 failed because its review-policy foreign
+key lacked a composite unique parent key. Added the constraint before that foreign
+key, mirrored it in the model, and added a regression for tenant foreign-key parent
+uniqueness. Fixed a JSON literal bind-parsing issue in the person-link database test.
+
+Clean upgrade through 20260909_25 and schema-drift checks now pass. All 390 Python
+tests passed across the ordered backfill, tenant-constraint and remaining-suite
+runs, including the eight previously skipped person-link checks. Rego: 11 passed;
+deployed agent-action policy: 3 passed; security gate: all 4 fixtures and 3 controls
+passed. Ruff and whitespace checks passed. No existing application database was
+migrated. The test runner uses the existing disposable dependency installation;
+production image validation remains a separate gate.
+
+Browser discovery still returns no connection. Signed-in workflow acceptance,
+worker runtime drills, real alert delivery, supply-chain validation and production
+operational gates remain open. Historical status notes below are superseded by
+this validation where applicable. See the latest handoff for the stopping point.
+
 ## Fourteenth slice: manual account-pair selection
 
 Pushed review-binding work as 3aafc17. Added two paginated account pickers so

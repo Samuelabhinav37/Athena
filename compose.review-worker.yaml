@@ -17,6 +17,8 @@ services:
       - /tmp/review-worker.heartbeat
     environment:
       ATHENA_ENV: demo
+      ATHENA_API_WORKER_COUNT: "1"
+      ATHENA_API_REPLICA_COUNT: "1"
       ATHENA_DATABASE_URL: postgresql+psycopg://athena_app:${ATHENA_APP_DB_PASSWORD}@postgres:5432/${POSTGRES_DB:-athena}
       ATHENA_AZURE_ENABLED: "true"
       ATHENA_AZURE_TENANT_ID: ${ATHENA_AZURE_TENANT_ID:?Set the approved Entra tenant}

@@ -113,7 +113,10 @@ def test_person_evidence_and_target_updates_are_rejected_by_database(link_databa
         ("DELETE FROM persons WHERE id = :id", person),
         ("UPDATE person_link_events SET reason = 'changed' WHERE id = :id", event),
         ("DELETE FROM person_link_events WHERE id = :id", event),
-        ("UPDATE person_links SET snapshot = '{\"changed\":true}'::jsonb WHERE id = :id", link),
+        (
+            "UPDATE person_links SET snapshot = jsonb_build_object('changed', true) WHERE id = :id",
+            link,
+        ),
         ("DELETE FROM person_links WHERE id = :id", link),
     ):
         with engine.connect() as connection:

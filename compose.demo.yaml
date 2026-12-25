@@ -26,6 +26,8 @@ services:
     profiles: ["migration"]
     environment:
       ATHENA_MIGRATION_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-athena}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-athena}
+      ATHENA_API_WORKER_COUNT: "1"
+      ATHENA_API_REPLICA_COUNT: "1"
     depends_on:
       postgres:
         condition: service_healthy

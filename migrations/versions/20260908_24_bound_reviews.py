@@ -13,6 +13,10 @@ TENANT_EXPRESSION = "tenant_id = nullif(current_setting('athena.tenant_id', true
 
 
 def upgrade() -> None:
+    # Policy evaluations become a composite-FK parent with bound reviews.
+    op.create_unique_constraint(
+        "uq_policy_evaluations_tenant_id", "policy_evaluations", ["tenant_id", "id"]
+    )
     op.create_table(
         "reviewers",
         sa.Column("id", sa.Uuid(), primary_key=True),
